@@ -1,3 +1,5 @@
+import fastify from "fastify";
+
 async function jobRoutes(fastify, options) {
   // POST - Create a new job
   fastify.post("/jobs", async (request, reply) => {
@@ -52,9 +54,9 @@ async function jobRoutes(fastify, options) {
       data: job,
     };
   });
-}
+
 // PATCH - Update a job by ID
-fastify.patch("/jobs/:id", async (request, reply) => {
+    fastify.patch("/jobs/:id", async (request, reply) => {
          try{
            // 1. Get job ID from URL
            const jobId = request.params.id;
@@ -110,6 +112,6 @@ fastify.patch("/jobs/:id", async (request, reply) => {
                 error: error.message,
               });
          }
-});
-
+    });
+}
 export default jobRoutes;

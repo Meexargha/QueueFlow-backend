@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 
 import primsa from "./lib/prisma.js";
+import jobRoutes from "./routes/job.routes.js";
 
 
 const app = Fastify({
@@ -21,6 +22,7 @@ app.addHook("onClose", async (instance) => {
   await instance.prisma.$disconnect();
 });
 // register routes
+app.register(jobRoutes, { prefix: "/api" });
 // Home route
 app.get("/", async (request, reply) => {
   return {
