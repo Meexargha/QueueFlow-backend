@@ -17,11 +17,9 @@ const app = Fastify({
 // connect prisma with fastify
 app.decorate("prisma", primsa);
 // disconnect prisma when fastify closes
-app.addHook("onClose", async (instance, done) => {
+app.addHook("onClose", async (instance) => {
   await instance.prisma.$disconnect();
-  done();
 });
-
 // register routes
 // Home route
 app.get("/", async (request, reply) => {
