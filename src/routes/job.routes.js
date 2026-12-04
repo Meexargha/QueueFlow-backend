@@ -135,7 +135,44 @@ async function jobRoutes(fastify, options) {
       });
     }
   });
-  // POST - Create a new job
+  // DELETE - Delete a job by ID
+  fastify.delete("/jobs/:id",async (request, reply) => {
+    try {
+      const jobId = request.params.id;
+
+      // Check if the job exists
+      const existingJob = await fastify.prisma.job.findUnique({
+        where: {
+          id: jobId,
+        },
+      });
+
+      if (!existingJob) {
+        return reply.code(404).send({
+          success: false,
+          message: "Job not found",
+        });
+      }
+
+      // Delete the job
+      await fastify.prisma.job.delete({
+        where: {
+          id: jobId,
+        },
+      });
+
+      return {
+        success: true,
+        message: "Job deleted successfully",
+      };
+    } catch (error) {
+      return reply.code(500).send({
+        success: false,
+        message: "Error deleting job",
+        error: error.message,
+      });
+    }
+  });
   
 }
 export default jobRoutes;
