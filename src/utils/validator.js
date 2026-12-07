@@ -1,0 +1,11 @@
+/**
+ * Validate UUID format
+ * @param {string} id
+ * @returns {boolean}
+ */
+export const isValidUUID = (id) => {
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  return typeof id === "string" && uuidRegex.test(id);
+};

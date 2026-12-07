@@ -6,26 +6,22 @@ import {
   deleteJob,
 } from "../services/job.service.js";
 
-// POST - Create a new job
+import { isValidUUID } from "../utils/validators.js";
 
+// POST - Create a new job
 export const createJobController = async (request, reply) => {
   try {
     const { userId, jobType, payload, priority } = request.body ?? {};
 
-    // 1. Validate userId
-    if (
-      typeof userId !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        userId,
-      )
-    ) {
+    // Validate userId
+    if (!isValidUUID(userId)) {
       return reply.code(400).send({
         success: false,
         message: "Invalid userId",
       });
     }
 
-    // 2. Validate jobType
+    // Validate jobType
     if (typeof jobType !== "string" || jobType.trim() === "") {
       return reply.code(400).send({
         success: false,
@@ -33,7 +29,7 @@ export const createJobController = async (request, reply) => {
       });
     }
 
-    // 3. Validate payload
+    // Validate payload
     if (
       payload === null ||
       typeof payload !== "object" ||
@@ -45,7 +41,7 @@ export const createJobController = async (request, reply) => {
       });
     }
 
-    // 4. Validate priority
+    // Validate priority
     if (
       priority !== undefined &&
       (!Number.isInteger(priority) || priority < 1)
@@ -56,7 +52,6 @@ export const createJobController = async (request, reply) => {
       });
     }
 
-    // 5. Call service
     const job = await createJobService({
       userId,
       jobType: jobType.trim(),
@@ -64,7 +59,6 @@ export const createJobController = async (request, reply) => {
       priority,
     });
 
-    // 6. Success response
     return reply.code(201).send({
       success: true,
       message: "Job created successfully",
@@ -86,7 +80,6 @@ export const createJobController = async (request, reply) => {
     });
   }
 };
-
 
 // GET - Get all jobs
 export const getAllJobsController = async (request, reply) => {
@@ -111,7 +104,16 @@ export const getAllJobsController = async (request, reply) => {
 // GET - Get a job by ID
 export const getJobByIdController = async (request, reply) => {
   try {
-    const job = await getJobById(request.params.id);
+    const { id } = request.params;
+
+    if (!isValidUUID(id)) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid job ID",
+      });
+    }
+
+    const job = await getJobById(id);
 
     if (!job) {
       return reply.code(404).send({
@@ -136,10 +138,40 @@ export const getJobByIdController = async (request, reply) => {
 };
 
 // PATCH - Update a job by ID
-
 export const updateJobController = async (request, reply) => {
   try {
+    const { id } = request.params;
     const { status, priority, payload } = request.body ?? {};
+
+    if (!isValidUUID(id)) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid job ID",
+      });
+    }
+
+    // Reject unsupported fields
+    const allowedFields = ["status", "priority", "payload"];
+    const bodyFields = Object.keys(request.body ?? {});
+
+    const hasUnsupportedFields = bodyFields.some(
+      (field) => !allowedFields.includes(field),
+    );
+
+    if (hasUnsupportedFields) {
+      return reply.code(400).send({
+        success: false,
+        message: "Request contains unsupported fields",
+      });
+    }
+
+    // Reject empty update requests
+    if (bodyFields.length === 0) {
+      return reply.code(400).send({
+        success: false,
+        message: "At least one field is required for update",
+      });
+    }
 
     const allowedStatuses = ["PENDING", "PROCESSING", "COMPLETED", "FAILED"];
 
@@ -175,7 +207,7 @@ export const updateJobController = async (request, reply) => {
       });
     }
 
-    const updatedJob = await updateJob(request.params.id, {
+    const updatedJob = await updateJob(id, {
       status,
       priority,
       payload,
@@ -203,17 +235,12 @@ export const updateJobController = async (request, reply) => {
   }
 };
 
-
-
+// DELETE - Delete a job by ID
 export const deleteJobController = async (request, reply) => {
   try {
     const { id } = request.params;
 
-    // Validate job ID
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-    if (!uuidRegex.test(id)) {
+    if (!isValidUUID(id)) {
       return reply.code(400).send({
         success: false,
         message: "Invalid job ID",
