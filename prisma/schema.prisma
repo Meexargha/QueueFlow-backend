@@ -12,36 +12,32 @@ model User {
   name      String
   email     String   @unique
   password  String
-  jobs      Job[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  jobs      Job[]
 }
 
 model Job {
-  id          String @id @default(uuid())
+  id          String    @id @default(uuid())
   userId      String
   jobType     String
   payload     Json
-  status      String @default("PENDING")
-  priority    Int    @default(1)
-  attempts    Int    @default(0)
-  maxAttempts Int    @default(3)
-
-  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  logs JobLog[]
-
+  status      String    @default("PENDING")
+  priority    Int       @default(1)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   completedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs        JobLog[]
 }
 
 model JobLog {
-  id      String @id @default(uuid())
-  jobId   String
-  event   String
-  message String
-
-  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(uuid())
+  jobId     String
+  event     String
+  message   String
   createdAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 }

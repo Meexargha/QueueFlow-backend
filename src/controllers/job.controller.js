@@ -7,10 +7,64 @@ import {
 } from "../services/job.service.js";
 
 // POST - Create a new job
+
 export const createJobController = async (request, reply) => {
   try {
-    const job = await createJobService(request.body);
+    const { userId, jobType, payload, priority } = request.body ?? {};
 
+    // 1. Validate userId
+    if (
+      typeof userId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        userId,
+      )
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid userId",
+      });
+    }
+
+    // 2. Validate jobType
+    if (typeof jobType !== "string" || jobType.trim() === "") {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid jobType",
+      });
+    }
+
+    // 3. Validate payload
+    if (
+      payload === null ||
+      typeof payload !== "object" ||
+      Array.isArray(payload)
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid payload. Payload must be a JSON object.",
+      });
+    }
+
+    // 4. Validate priority
+    if (
+      priority !== undefined &&
+      (!Number.isInteger(priority) || priority < 1)
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Priority must be a positive integer",
+      });
+    }
+
+    // 5. Call service
+    const job = await createJobService({
+      userId,
+      jobType: jobType.trim(),
+      payload,
+      priority,
+    });
+
+    // 6. Success response
     return reply.code(201).send({
       success: true,
       message: "Job created successfully",
@@ -32,6 +86,7 @@ export const createJobController = async (request, reply) => {
     });
   }
 };
+
 
 // GET - Get all jobs
 export const getAllJobsController = async (request, reply) => {
@@ -81,16 +136,42 @@ export const getJobByIdController = async (request, reply) => {
 };
 
 // PATCH - Update a job by ID
+
 export const updateJobController = async (request, reply) => {
   try {
-    const { status, priority, payload } = request.body;
+    const { status, priority, payload } = request.body ?? {};
 
     const allowedStatuses = ["PENDING", "PROCESSING", "COMPLETED", "FAILED"];
 
+    // Validate status
     if (status !== undefined && !allowedStatuses.includes(status)) {
       return reply.code(400).send({
         success: false,
         message: "Invalid status value",
+      });
+    }
+
+    // Validate priority
+    if (
+      priority !== undefined &&
+      (!Number.isInteger(priority) || priority < 1)
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Priority must be a positive integer",
+      });
+    }
+
+    // Validate payload
+    if (
+      payload !== undefined &&
+      (payload === null ||
+        typeof payload !== "object" ||
+        Array.isArray(payload))
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Payload must be a JSON object",
       });
     }
 
@@ -122,10 +203,24 @@ export const updateJobController = async (request, reply) => {
   }
 };
 
-// DELETE - Delete a job by ID
+
+
 export const deleteJobController = async (request, reply) => {
   try {
-    const deletedJob = await deleteJob(request.params.id);
+    const { id } = request.params;
+
+    // Validate job ID
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidRegex.test(id)) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid job ID",
+      });
+    }
+
+    const deletedJob = await deleteJob(id);
 
     if (!deletedJob) {
       return reply.code(404).send({
