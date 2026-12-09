@@ -6,7 +6,7 @@ import {
   deleteJob,
 } from "../services/job.service.js";
 
-import { isValidUUID } from "../utils/validators.js";
+import {isValidUUID}from "../utils/validator.js";
 
 // POST - Create a new job
 export const createJobController = async (request, reply) => {
