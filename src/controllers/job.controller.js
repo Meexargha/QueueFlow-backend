@@ -4,6 +4,7 @@ import {
   getJobById,
   updateJob,
   deleteJob,
+  getJobLogs
 } from "../services/job.service.js";
 
 import {isValidUUID}from "../utils/validator.js";
@@ -266,6 +267,50 @@ export const deleteJobController = async (request, reply) => {
     return reply.code(500).send({
       success: false,
       message: "Error deleting job",
+    });
+  }
+};
+
+// GET - Get logs for a specific job
+export const getJobLogsController = async (request, reply) => {
+  try {
+    // 1. Extract job ID
+    const { id } = request.params;
+
+    // 2. Validate UUID
+    if (!isValidUUID(id)) {
+      return reply.code(400).send({
+        success: false,
+        message: "Invalid job ID",
+      });
+    }
+
+    // 3. Check whether job exists
+    const job = await getJobById(id);
+
+    if (!job) {
+      return reply.code(404).send({
+        success: false,
+        message: "Job not found",
+      });
+    }
+
+    // 4. Fetch job logs
+    const logs = await getJobLogs(id);
+
+    // 5. Return response
+    return reply.code(200).send({
+      success: true,
+      message: "Job logs fetched successfully",
+      data: logs,
+    });
+
+  } catch (error) {
+    request.log.error(error);
+
+    return reply.code(500).send({
+      success: false,
+      message: "Failed to fetch job logs",
     });
   }
 };

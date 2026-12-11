@@ -4,6 +4,7 @@ import {
   getJobByIdController,
   updateJobController,
   deleteJobController,
+  getJobLogsController,
 } from "../controllers/job.controller.js";
 
 async function jobRoutes(fastify, options) {
@@ -21,6 +22,8 @@ async function jobRoutes(fastify, options) {
 
   // DELETE - Delete a job by ID
   fastify.delete("/jobs/:id", deleteJobController);
+
+  fastify.get("/jobs/:id/logs", getJobLogsController);
 }
 
 export default jobRoutes;

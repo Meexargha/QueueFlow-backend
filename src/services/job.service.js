@@ -74,3 +74,14 @@ export const deleteJob = async (jobId) => {
     throw error;
   }
 };
+// GET - Get logs for a specific job
+export const getJobLogs = async (jobId) => {
+  return await prisma.jobLog.findMany({
+    where: {
+      jobId,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+};
