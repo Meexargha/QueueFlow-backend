@@ -31,6 +31,17 @@ const fetchPendingJob = async () => {
   const job = await prisma.job.findFirst({
     where: {
       status: "PENDING",
+      OR:[
+        {
+          nextRetryAt: null
+        },
+          {
+            nextRetryAt: { 
+              lte: new Date() 
+
+            } 
+          },
+      ],
     },
     orderBy: [
       {

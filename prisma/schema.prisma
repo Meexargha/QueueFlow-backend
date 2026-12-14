@@ -29,6 +29,7 @@ model Job {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   completedAt DateTime?
+  nextRetryAt DateTime?
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   logs        JobLog[]
 }
