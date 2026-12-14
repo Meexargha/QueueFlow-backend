@@ -135,6 +135,7 @@ const processJob = async (job) => {
 
 if (shouldRetry) {
   const retryDelay = getRetryDelay(job.attempts);
+  const nextRetryAt = new Date(Date.now() + retryDelay);
 
   console.log(
     `Retrying job ${job.id} after ${retryDelay / 1000} seconds`
@@ -146,6 +147,7 @@ if (shouldRetry) {
     },
     data: {
       status: "PENDING",
+      nextRetryAt: nextRetryAt,
     },
   });
 
@@ -157,7 +159,7 @@ if (shouldRetry) {
     } seconds.`
   );
 
-  await sleep(retryDelay);
+  // await sleep(retryDelay);
 
 } else {
   await prisma.job.update({
@@ -166,6 +168,7 @@ if (shouldRetry) {
     },
     data: {
       status: "FAILED",
+      nextRetryAt: null,
     },
   });
 
