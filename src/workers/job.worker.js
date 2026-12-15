@@ -121,6 +121,7 @@ const processJob = async (job) => {
       data: {
         status: "COMPLETED",
         completedAt: new Date(),
+        nextRetryAt: null,
       },
     });
 
