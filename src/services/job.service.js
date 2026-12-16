@@ -1,5 +1,7 @@
 import prisma from "../lib/prisma.js";
 
+// contains-> the business logic for job management, including creating, retrieving, updating, and deleting jobs, as well as fetching job logs. It interacts with the database using Prisma ORM to perform CRUD operations on the Job and JobLog models.
+
 // POST - Create a new job
 export const createJob = async (jobData) => {
   return await prisma.job.create({

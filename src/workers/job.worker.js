@@ -98,7 +98,14 @@ const executeJob = async (job) => {
   switch (job.jobType) {
     case "EMAIL":
       console.log("Executing EMAIL job:", job.id);
+      break;
 
+      case "TEST":
+        console.log("Executing TEST job:", job.id);
+       break;
+
+      case "FAIL":
+        console.log("Executing FAIL job:", job.id);
       throw new Error("Simulated email delivery failure");
       // Demonstration only: no actual email is sent.
       
